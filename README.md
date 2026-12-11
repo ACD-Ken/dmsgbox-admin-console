@@ -13,50 +13,30 @@ A web-based admin dashboard for managing DMsgBox devices and revoking access to 
 
 ## Deployment
 
-### Option 1: GitHub Pages (Recommended for MVP)
+GitHub Pages publishes the artifact from the Pages workflow. Configure the Pages source as **GitHub Actions**. The workflow runs the security and build checks for pull requests and publishes the artifact from `main`.
 
-1. Create a new GitHub repository `dmsgbox-admin-console`
-2. Push this folder to the repository
-3. Go to Settings → Pages
-4. Select "Deploy from a branch"
-5. Choose `main` branch and `/root` folder
-6. Share the published URL: `https://yourusername.github.io/dmsgbox-admin-console`
+The build copies the eight files listed in `scripts/build-pages.mjs` to `dist/`. Add a file to the list only when a public console route needs it. Keep diagnostics, development files and server credentials in protected environments.
 
-### Option 2: Supabase Storage
+Run the checks locally with Node.js 24:
 
 ```bash
-# Upload to Supabase Storage public bucket
-supabase storage upload-files admin-console/* --bucket dmsgbox-public
+node --test
+node scripts/build-pages.mjs
 ```
 
-Then access at: `https://bjpwckpmktnwtdzpmnvn.supabase.co/storage/v1/object/public/dmsgbox-public/index.html`
-
-### Option 3: Netlify
-
-1. Connect your GitHub repo to Netlify
-2. Set build command: `echo "No build needed"`
-3. Set publish directory: `/`
-4. Deploy
+The build requires an output directory that does not already exist. Pass a different path as the first argument when rerunning locally.
 
 ## Configuration
 
-The console is configured to connect to the DMsgBox Supabase project:
-
-- **URL**: `https://bjpwckpmktnwtdzpmnvn.supabase.co`
-- **API Key**: Uses public Anon key (read-only, RLS enforced)
-
-All data access is protected by Supabase Row Level Security (RLS) policies. Only users with admin role can:
-- View all devices
-- Revoke devices
-- View audit logs
+The console uses a publishable Supabase client key. Row-level security protects database reads. Privileged device and approval operations use the administrator Edge Function, which verifies the role and MFA.
 
 ## Usage
 
 ### Login
 
-1. Open the admin console in your browser
-2. Enter your Supabase admin account credentials
-3. System verifies your admin role before allowing access
+1. Open the admin console in your browser.
+2. Follow the shared DMsgBox administrator sign-in link and complete MFA.
+3. The console verifies your administrator grant before showing device or approval details.
 
 ### View Devices
 
@@ -103,11 +83,10 @@ PostgreSQL Database
 
 ## Security Considerations
 
-1. **Authentication**: Uses Supabase JWT tokens
-2. **Authorization**: RLS policies enforce admin-only access
-3. **XSS Protection**: HTML escaping on all user-provided data
-4. **HTTPS**: Always use HTTPS when deployed
-5. **CORS**: Configured via Supabase project settings
+1. Supabase Auth establishes the browser session and verifies the administrator’s second factor.
+2. RLS and the admin Edge Function enforce privileged access on the server.
+3. Keep production diagnostics and service-role keys out of the Pages build.
+4. Use HTTPS for the published console.
 
 ## Database Queries
 
@@ -194,7 +173,6 @@ ORDER BY revoked_at DESC;
 - [ ] Advanced filtering (by date, status, user)
 - [ ] Export device list to CSV
 - [ ] Device activity history visualization
-- [ ] Two-factor authentication for admin console
 - [ ] Admin action audit trail
 
 ## Support
