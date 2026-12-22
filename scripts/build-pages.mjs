@@ -4,14 +4,11 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const pagesFiles = [
-  'admin-session.js',
   'index.html',
   'pending-approvals.html',
   'privacy-policy.html',
   'reset-password.html',
-  'script.js',
   'simple-login.html',
-  'styles.css',
 ];
 
 const repositoryDirectory = fileURLToPath(new URL('../', import.meta.url));
@@ -19,7 +16,7 @@ const outputDirectory = process.argv[2]
   ? resolve(process.argv[2])
   : join(repositoryDirectory, 'dist');
 
-for (const filename of pagesFiles) {
+for (const filename of ['maintenance.html', 'privacy-policy.html']) {
   const source = await lstat(join(repositoryDirectory, filename));
   if (!source.isFile()) {
     throw new Error(`Pages source must be a regular file: ${filename}`);
@@ -30,7 +27,7 @@ for (const filename of pagesFiles) {
 await mkdir(outputDirectory);
 for (const filename of pagesFiles) {
   await copyFile(
-    join(repositoryDirectory, filename),
+    join(repositoryDirectory, filename === 'privacy-policy.html' ? filename : 'maintenance.html'),
     join(outputDirectory, filename),
     constants.COPYFILE_EXCL,
   );

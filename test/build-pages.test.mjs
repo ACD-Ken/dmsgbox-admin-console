@@ -18,14 +18,11 @@ import { fileURLToPath } from 'node:url';
 
 const repositoryDirectory = fileURLToPath(new URL('../', import.meta.url));
 const expectedPages = [
-  'admin-session.js',
   'index.html',
   'pending-approvals.html',
   'privacy-policy.html',
   'reset-password.html',
-  'script.js',
   'simple-login.html',
-  'styles.css',
 ];
 
 function makeTempDirectory(t) {
@@ -53,11 +50,12 @@ function makeFixture(t) {
   for (const filename of expectedPages) {
     copyFileSync(join(repositoryDirectory, filename), join(source, filename));
   }
+  copyFileSync(join(repositoryDirectory, 'maintenance.html'), join(source, 'maintenance.html'));
 
   return source;
 }
 
-test('the default artifact contains exactly the runtime files, copied byte for byte', (t) => {
+test('the artifact serves only maintenance notices and the privacy policy', (t) => {
   const source = makeFixture(t);
   writeFileSync(join(source, 'debug.html'), 'old diagnostic');
   writeFileSync(join(source, 'README.md'), 'setup notes');
@@ -72,7 +70,7 @@ test('the default artifact contains exactly the runtime files, copied byte for b
   for (const filename of expectedPages) {
     assert.deepEqual(
       readFileSync(join(output, filename)),
-      readFileSync(join(repositoryDirectory, filename)),
+      readFileSync(join(repositoryDirectory, filename === 'privacy-policy.html' ? filename : 'maintenance.html')),
       filename,
     );
   }
